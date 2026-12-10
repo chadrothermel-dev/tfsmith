@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tfsmith"
-version = "1.2.1"
+version = "1.3.0"
 description = "Security-first automated CLI for generating, auditing, and deploying Terraform configurations for cloud, on-prem systems, and software stacks."
 readme = "README.md"
 license = { text = "MIT" }

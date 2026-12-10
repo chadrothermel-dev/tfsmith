@@ -18,8 +18,9 @@
 
 ## Key Features
 
-- **14 Production-Hardened Blueprints (Personal & Enterprise)** backed by official & community Terraform Registry providers and modules:
+- **15 Production-Hardened Blueprints (Personal & Enterprise)** backed by official & community Terraform Registry providers and modules:
   - **Personal / Homelab**:
+    - `aws-freetier-ec2` (`hashicorp/aws`) — Strict AWS Free Tier EC2 lab (`t3.micro`, 20 GB AWS-managed encrypted `gp3`, basic monitoring, no paid KMS/NAT Gateway, SSM Session Manager, zero public SSH).
     - `proxmox-homelab-vm` (`bpg/proxmox`) — Hardened Proxmox VE VM clone + cloud-init personal software stack.
     - `personal-homelab-suite` (`kreuzwerker/docker`) — Self-hosted personal apps (`nextcloud`, `jellyfin`, `home-assistant`, `vaultwarden`, `pihole`, `gitea`, `uptime-kuma`, `caddy`) on isolated Docker networks.
     - `personal-edge-network` (`tailscale/tailscale` + `cloudflare/cloudflare`) — Zero-port-forwarding home/remote access via Tailscale ACLs + Cloudflare Zero Trust Tunnel.

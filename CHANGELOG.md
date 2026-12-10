@@ -5,6 +5,15 @@ All notable changes to **tfsmith** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-10
+
+### Added
+- **`aws-freetier-ec2` Blueprint (`personal` tier)**: Dedicated AWS Free Tier hardened EC2 lab using `t3.micro`, 20 GB AWS-managed encrypted `gp3` EBS (no paid KMS key), basic 5-minute CloudWatch monitoring (`monitoring = false`), public subnet + IGW (no paid NAT Gateway or VPC Endpoints), IMDSv2 enforcement, zero public SSH, and AWS SSM Session Manager access (`ssm_connect_command` output).
+- Added example YAML spec [examples/specs/personal-aws-freetier-ec2.yaml](examples/specs/personal-aws-freetier-ec2.yaml).
+
+### Fixed
+- Added explicit `gateway = cidrhost(var.network_subnet, 1)` to `docker_network.ipam_config` in `docker-software-stack` and `personal-homelab-suite` blueprints to prevent false-positive drift on Windows Docker Desktop.
+
 ## [1.2.1] - 2026-12-10
 
 ### Improved

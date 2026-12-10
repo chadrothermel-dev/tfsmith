@@ -480,6 +480,32 @@ BLUEPRINTS: dict[str, BlueprintMetadata] = {
             {"name": "cloudflare", "source": "cloudflare/cloudflare", "version": "~> 5.30"},
         ],
     ),
+    "aws-freetier-ec2": BlueprintMetadata(
+        id="aws-freetier-ec2",
+        name="AWS Free Tier Hardened EC2 + SSM Lab",
+        tier=BlueprintTier.PERSONAL,
+        category=BlueprintCategory.PERSONAL_HOMELAB,
+        provider=ProviderKind.AWS,
+        default_backend=BackendKind.LOCAL,
+        default_region="us-east-1",
+        summary=(
+            "Strict AWS Free Tier EC2 lab (t3.micro, 20GB AWS-managed encrypted gp3, "
+            "no paid KMS/NAT/detailed monitoring) with SSM Session Manager and zero public SSH."
+        ),
+        registry_sources=["hashicorp/aws (~> 5.70)"],
+        supports_software=[
+            k for k, v in SOFTWARE_PRESETS.items() if v["tier"] in ("personal", "both")
+        ],
+        default_parameters={
+            "instance_type": "t3.micro",
+            "vpc_cidr": "10.70.0.0/16",
+            "subnet_cidr": "10.70.1.0/24",
+            "root_volume_size_gb": 20,
+        },
+        terraform_providers=[
+            {"name": "aws", "source": "hashicorp/aws", "version": "~> 5.70"},
+        ],
+    ),
     # =========================================================================
     # ENTERPRISE PLATFORM & SOFTWARE BLUEPRINTS
     # =========================================================================

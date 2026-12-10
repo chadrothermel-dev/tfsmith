@@ -1,0 +1,14 @@
+output "instance_id" {
+  description = "EC2 Instance ID (connect via: aws ssm start-session --target <id>)."
+  value       = aws_instance.this.id
+}
+
+output "ssm_connect_command" {
+  description = "Ready-to-run AWS SSM Session Manager command (no SSH ports required)."
+  value       = "aws ssm start-session --target ${aws_instance.this.id} --region ${var.region}"
+}
+
+output "public_ip" {
+  description = "Public IPv4 address of the Free Tier EC2 instance."
+  value       = aws_instance.this.public_ip
+}

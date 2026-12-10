@@ -1,0 +1,27 @@
+# Example (Personal): AWS Free Tier Hardened EC2 + SSM Lab ($0 Free Tier Defaults)
+project_name: aws-freetier-lab
+blueprint: aws-freetier-ec2
+description: Strict AWS Free Tier EC2 lab (t3.micro, 20GB AWS-managed encrypted gp3, SSM Session Manager, zero public SSH)
+owner: personal-lab
+cost_center: FREE-TIER
+environments:
+  - dev
+region: us-east-1
+software_packages:
+  - docker
+  - tailscale
+  - unattended-upgrades
+backend:
+  kind: local
+cicd:
+  provider: none
+security:
+  enable_encryption_at_rest: true
+  disable_public_ssh: true
+  allowed_cidr_blocks:
+    - 10.0.0.0/8
+parameters:
+  instance_type: t3.micro
+  vpc_cidr: 10.70.0.0/16
+  subnet_cidr: 10.70.1.0/24
+  root_volume_size_gb: 20

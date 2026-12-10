@@ -101,6 +101,7 @@ tfsmith plan ./vsphere-pg-node --env prod
 
 | Spec File | Tier | Blueprint | What It Builds |
 |---|---|---|---|
+| `examples/specs/personal-aws-freetier-ec2.yaml` | Personal | `aws-freetier-ec2` | AWS Free Tier EC2 lab (`t3.micro`, 20 GB encrypted `gp3`, SSM Session Manager, no paid KMS/NAT) |
 | `examples/specs/personal-homelab-suite.yaml` | Personal | `personal-homelab-suite` | Nextcloud, Jellyfin, Vaultwarden, Home Assistant, Pi-hole, Uptime Kuma, Caddy |
 | `examples/specs/personal-edge-zero-trust.yaml` | Personal | `personal-edge-network` | Tailscale ACLs/MagicDNS + Cloudflare Zero Trust Tunnel (zero open ports) |
 | `examples/specs/personal-proxmox-vm.yaml` | Personal | `proxmox-homelab-vm` | Proxmox VE VM (`bpg/proxmox`) with Docker, Tailscale, and Caddy |
