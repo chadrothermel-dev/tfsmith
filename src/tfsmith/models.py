@@ -88,6 +88,9 @@ class CicdConfig(BaseModel):
     use_oidc: bool = True
     enable_drift_detection: bool = True
     drift_cron: str = "0 6 * * 1-5"
+    enable_update_monitoring: bool = True
+    update_check_cron: str = "0 9 * * 1"
+    monitored_components: list[str] = Field(default_factory=list)
     terraform_version: str = "1.9.8"
     require_approval_envs: list[str] = Field(default_factory=lambda: ["prod"])
 

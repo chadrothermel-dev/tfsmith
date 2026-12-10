@@ -34,6 +34,7 @@ def test_generate_all_blueprints_clean_audit(tmp_path: Path, blueprint_id: str) 
     assert (out_dir / "outputs.tf").exists()
     assert (out_dir / ".github" / "workflows" / "terraform-ci.yml").exists()
     assert (out_dir / ".github" / "workflows" / "terraform-drift.yml").exists()
+    assert (out_dir / ".github" / "workflows" / "terraform-updates.yml").exists()
     assert (out_dir / "azure-pipelines.yml").exists()
     assert (out_dir / "envs" / "dev.tfvars").exists()
     assert (out_dir / "envs" / "prod.tfvars").exists()
@@ -43,6 +44,12 @@ def test_generate_all_blueprints_clean_audit(tmp_path: Path, blueprint_id: str) 
     gh_ci = yaml.safe_load((out_dir / ".github" / "workflows" / "terraform-ci.yml").read_text())
     assert "jobs" in gh_ci
     assert "validate-and-security" in gh_ci["jobs"]
+
+    gh_drift = yaml.safe_load((out_dir / ".github" / "workflows" / "terraform-drift.yml").read_text())
+    assert "drift-check" in gh_drift["jobs"]
+
+    gh_updates = yaml.safe_load((out_dir / ".github" / "workflows" / "terraform-updates.yml").read_text())
+    assert "check-updates" in gh_updates["jobs"]
 
     # Validate generated Terraform passes security audit with zero HIGH/CRITICAL issues
     auditor = SecurityAuditor()

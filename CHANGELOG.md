@@ -5,6 +5,22 @@ All notable changes to **tfsmith** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-10
+
+### Added
+- **Component & Application Update Monitoring (`tfsmith check-updates`)**:
+  - Automatically discovers deployed **Terraform providers**, **Terraform Registry modules**, **Docker container images**, and **Kubernetes Helm charts** inside any Terraform project.
+  - Supports targeted monitoring of specific components/apps via `--components` (e.g. `--components nextcloud,vaultwarden,azurerm`).
+  - Queries upstream registries (Terraform Registry API, Docker Hub API, Helm `index.yaml`) and classifies available updates (`major` / `minor` / `patch` / `tag`).
+  - Outputs **Rich tables**, **JSON**, or **Markdown** reports, exits with code `3` when `--fail-on-updates` is set, and sends optional **Slack / Microsoft Teams / Discord / JSON webhook alerts** (`--webhook`).
+- **Continuous & Scheduled Drift + Update Monitoring**:
+  - **`tfsmith watch`** — Combined drift detection + component update monitor that runs continuously on a configurable `--interval` or single-shot (`--once`) with timestamped Markdown reports and webhook alerting.
+  - **`tfsmith schedule`** — Generates ready-to-install **Windows Task Scheduler PowerShell scripts** (`.ps1`), **Linux systemd service & timer units** (`.service` / `.timer`), and **cron entries** (`.cron`) for hands-off recurring scans.
+  - **Enhanced `tfsmith drift`** — Now supports `--format table|json|markdown`, `--output`, and `--webhook` alerts on drift.
+- **Upgraded CI/CD Automation Workflows**:
+  - Upgraded `.github/workflows/terraform-drift.yml` to automatically **open a GitHub Issue** labeled `drift` with the plan diff and trigger an optional `TFSMITH_ALERT_WEBHOOK` secret whenever drift is detected.
+  - Added auto-generated `.github/workflows/terraform-updates.yml` to run scheduled weekly component/app update checks and automatically open a GitHub Issue labeled `dependencies` when updates are needed.
+
 ## [1.1.0] - 2026-12-10
 
 ### Added

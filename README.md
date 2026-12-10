@@ -140,7 +140,10 @@ tfsmith deploy ./my-azure-web --env dev
 | `tfsmith plan <dir> --env <env>` | Security gate → `init` → `fmt -check` → `validate` → saved `tfplan` |
 | `tfsmith deploy <dir> --env <env>` | Full plan workflow + apply exact saved `tfplan` (`--auto-approve` for CI) |
 | `tfsmith destroy <dir> --env <env>` | Safe environment teardown with confirmation prompt |
-| `tfsmith drift <dir> --env <env>` | Run `terraform plan -detailed-exitcode` (returns exit code `2` on drift) |
+| `tfsmith drift <dir> --env <env>` | Detect infrastructure drift (`table`/`json`/`markdown` + `--webhook` alert, exit code `2` on drift) |
+| `tfsmith check-updates <dir>` | Monitor Terraform providers, modules, Docker apps & Helm charts for updates (`--components`, `--webhook`, `--fail-on-updates`) |
+| `tfsmith watch <dir> --env <env>` | Continuously run drift detection + component update monitoring on a schedule (`--interval` or `--once`) |
+| `tfsmith schedule <dir> --env <env>` | Generate Windows Task Scheduler (`.ps1`), Linux `systemd` timer, and `cron` configs for recurring scans |
 | `tfsmith doctor` | Check installed versions of `terraform`, `tflint`, `trivy`, `checkov`, cloud CLIs |
 
 ---

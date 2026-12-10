@@ -916,6 +916,10 @@ class TerraformGenerator:
                 files_to_render[".github/workflows/terraform-drift.yml"] = (
                     "cicd/github_actions_drift.yml.j2"
                 )
+            if spec.cicd.enable_update_monitoring:
+                files_to_render[".github/workflows/terraform-updates.yml"] = (
+                    "cicd/github_actions_updates.yml.j2"
+                )
 
         if spec.cicd.provider in (CicdProvider.AZURE_DEVOPS, CicdProvider.BOTH):
             files_to_render["azure-pipelines.yml"] = "cicd/azure_devops_pipeline.yml.j2"

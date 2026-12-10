@@ -61,6 +61,26 @@ tfsmith drift ./infra --env prod
 
 ---
 
-## 4. Scheduled Drift Detection
+## 4. Scheduled Drift Detection & Component Update Monitoring
 
-When `enable_drift_detection: true` is enabled in your spec, `tfsmith` generates `.github/workflows/terraform-drift.yml`, which runs `terraform plan -detailed-exitcode` across every environment on a weekday schedule (`0 6 * * 1-5` by default) and fails with exit code `2` if out-of-band console changes are detected.
+### GitHub Actions (Auto-Generated)
+Every generated project with GitHub Actions enabled includes two recurring monitoring workflows:
+
+1. **`.github/workflows/terraform-drift.yml`** (weekdays at 06:00 UTC by default):
+   - Runs `terraform plan -detailed-exitcode` across every environment.
+   - If drift is detected (exit code `2`), automatically opens a **GitHub Issue** labeled `drift` containing the plan diff, and optionally notifies a Slack/Teams/Discord webhook if you configure the `TFSMITH_ALERT_WEBHOOK` repository secret.
+2. **`.github/workflows/terraform-updates.yml`** (Mondays at 09:00 UTC by default):
+   - Runs `tfsmith check-updates . --format markdown --fail-on-updates` across all declared providers, modules, Docker images, and Helm charts (or only `cicd.monitored_components` if configured in `tfsmith.spec.yaml`).
+   - If any component has a newer upstream version (exit code `3`), automatically opens a **GitHub Issue** labeled `dependencies` with the full Markdown upgrade table and triggers `TFSMITH_ALERT_WEBHOOK` if set.
+
+### Local / Server Scheduling (Windows Task Scheduler, Linux systemd, Cron)
+For homelabs, on-prem vSphere/Proxmox hosts, or self-hosted runners, generate native OS schedule files in one command:
+
+```powershell
+# Generate Windows Task Scheduler (.ps1), Linux systemd (.service/.timer), and cron configs
+tfsmith schedule ./my-homelab --env prod --interval-hours 6 --components nextcloud,vaultwarden,jellyfin --webhook "https://hooks.slack.com/services/..."
+
+# Or run a live check immediately
+tfsmith check-updates ./my-homelab --components nextcloud,vaultwarden
+tfsmith watch ./my-homelab --env prod --once --report-dir ./reports
+```
