@@ -269,7 +269,7 @@ DOCKER_SOFTWARE_CATALOG: dict[str, dict[str, Any]] = {
     "nginx": {
         "tier": "both",
         "description": "Hardened NGINX reverse proxy & web server",
-        "image": "nginx:1.27-alpine",
+        "image": "nginx:1.30.9-alpine",
         "internal_port": 80,
         "external_port": 8080,
     },
@@ -340,7 +340,7 @@ DOCKER_SOFTWARE_CATALOG: dict[str, dict[str, Any]] = {
     "uptime-kuma": {
         "tier": "personal",
         "description": "Self-hosted uptime monitoring and status page",
-        "image": "louislam/uptime-kuma:1.23.15-alpine",
+        "image": "louislam/uptime-kuma:2.5.13-slim",
         "internal_port": 3001,
         "external_port": 3002,
     },

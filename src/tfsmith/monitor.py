@@ -316,23 +316,32 @@ class UpdateMonitor:
         if repo.startswith(("ghcr.io/", "quay.io/", "registry.k8s.io/")):
             return None
         hub_repo = repo if "/" in repo else f"library/{repo}"
-        url = f"https://hub.docker.com/v2/repositories/{hub_repo}/tags?page_size=25&ordering=last_updated"
+        url = f"https://hub.docker.com/v2/repositories/{hub_repo}/tags?page_size=50&ordering=last_updated"
         data = json.loads(self._http_get(url))
         suffix = ""
         if "-" in current_tag:
             suffix = "-" + current_tag.split("-", 1)[1]
 
-        best_ver: tuple[int, int, int] | None = None
-        best_tag: str | None = None
-        for item in data.get("results", []):
-            tag = str(item.get("name", ""))
-            if suffix and not tag.endswith(suffix):
-                continue
-            parsed = parse_semver(tag)
-            if parsed and (best_ver is None or parsed > best_ver):
-                best_ver = parsed
-                best_tag = tag
-        return best_tag
+        prerelease_tokens = ("alpha", "beta", "rc", "nightly", "dev", "next")
+
+        def _pick_best(require_suffix: bool) -> str | None:
+            best_ver: tuple[int, int, int] | None = None
+            best_tag: str | None = None
+            for item in data.get("results", []):
+                tag = str(item.get("name", ""))
+                lower = tag.lower()
+                if any(tok in lower for tok in prerelease_tokens):
+                    continue
+                if require_suffix and suffix and not tag.endswith(suffix):
+                    continue
+                parsed = parse_semver(tag)
+                if parsed and (best_ver is None or parsed > best_ver):
+                    best_ver = parsed
+                    best_tag = tag
+            return best_tag
+
+        # Prefer matching variant suffix (e.g. -alpine / -slim), fall back to stable semver tag
+        return _pick_best(require_suffix=True) or _pick_best(require_suffix=False)
 
     def _latest_helm_chart_version(self, repo_url: str, chart_name: str) -> str | None:
         if repo_url.startswith("oci://"):
