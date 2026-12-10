@@ -1,0 +1,63 @@
+variable "project_name" {
+  description = "Short project identifier."
+  type        = string
+}
+
+variable "environment" {
+  description = "Deployment environment."
+  type        = string
+}
+
+variable "region" {
+  description = "AWS region."
+  type        = string
+  default     = "{{ spec.region }}"
+}
+
+variable "kubernetes_version" {
+  description = "Pinned Amazon EKS Kubernetes version."
+  type        = string
+  default     = "{{ params.kubernetes_version }}"
+}
+
+variable "vpc_cidr" {
+  description = "VPC CIDR block."
+  type        = string
+  default     = "{{ params.vpc_cidr }}"
+}
+
+variable "node_instance_type" {
+  description = "EC2 instance type for EKS managed nodes."
+  type        = string
+  default     = "{{ params.node_instance_type }}"
+}
+
+variable "node_min_size" {
+  description = "Minimum worker node count."
+  type        = number
+  default     = {{ params.node_min_size }}
+}
+
+variable "node_desired_size" {
+  description = "Desired worker node count."
+  type        = number
+  default     = {{ params.node_desired_size }}
+}
+
+variable "node_max_size" {
+  description = "Maximum worker node count."
+  type        = number
+  default     = {{ params.node_max_size }}
+}
+
+variable "allowed_cidr_blocks" {
+  description = "Trusted corporate CIDRs."
+  type        = list(string)
+  default     = {{ spec.security.allowed_cidr_blocks | tojson }}
+}
+
+variable "common_tags" {
+  description = "Governance tags."
+  type        = map(string)
+  default     = {}
+}

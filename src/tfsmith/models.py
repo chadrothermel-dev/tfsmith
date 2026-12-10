@@ -14,14 +14,27 @@ class ProviderKind(StrEnum):
     AWS = "aws"
     GCP = "gcp"
     VSPHERE = "vsphere"
+    PROXMOX = "proxmox"
     KUBERNETES = "kubernetes"
     DOCKER = "docker"
+    TAILSCALE_CLOUDFLARE = "tailscale+cloudflare"
+    VAULT = "vault"
+    KEYCLOAK = "keycloak"
+    GRAFANA = "grafana"
+
+
+class BlueprintTier(StrEnum):
+    PERSONAL = "personal"
+    ENTERPRISE = "enterprise"
+    BOTH = "both"
 
 
 class BlueprintCategory(StrEnum):
     CLOUD_SYSTEM = "cloud-system"
     ONPREM_SYSTEM = "onprem-system"
+    PERSONAL_HOMELAB = "personal-homelab"
     SOFTWARE_STACK = "software-stack"
+    ENTERPRISE_PLATFORM = "enterprise-platform"
 
 
 class BackendKind(StrEnum):
@@ -139,11 +152,13 @@ class BlueprintMetadata(BaseModel):
 
     id: str
     name: str
+    tier: BlueprintTier = BlueprintTier.BOTH
     category: BlueprintCategory
     provider: ProviderKind
     default_backend: BackendKind
     default_region: str
     summary: str
+    registry_sources: list[str] = Field(default_factory=list)
     supports_software: list[str] = Field(default_factory=list)
     default_parameters: dict[str, Any] = Field(default_factory=dict)
     terraform_providers: list[dict[str, str]] = Field(default_factory=list)

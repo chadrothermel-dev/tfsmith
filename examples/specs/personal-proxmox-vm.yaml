@@ -1,0 +1,29 @@
+# Example (Personal): Proxmox VE Homelab VM with Docker, Tailscale, and Caddy
+project_name: pve-docker-host
+blueprint: proxmox-homelab-vm
+description: Proxmox VE VM provisioned via bpg/proxmox with Docker, Tailscale, and Caddy
+owner: personal-homelab
+cost_center: HOME-LAB
+environments:
+  - prod
+region: pve-node-01
+software_packages:
+  - docker
+  - tailscale
+  - caddy
+  - unattended-upgrades
+backend:
+  kind: local
+cicd:
+  provider: none
+parameters:
+  proxmox_endpoint: "https://pve.home.arpa:8006/"
+  node_name: "pve"
+  template_vm_id: 9000
+  datastore_id: "local-lvm"
+  bridge: "vmbr0"
+  vlan_id: 20
+  cpu_cores: 4
+  memory_mb: 8192
+  disk_size_gb: 80
+  admin_username: "homelab"

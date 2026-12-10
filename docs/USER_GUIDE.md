@@ -99,10 +99,16 @@ tfsmith plan ./vsphere-pg-node --env prod
 
 ## 5. Examples Included in This Repo
 
-| Spec File | Blueprint | What It Builds |
-|---|---|---|
-| `examples/specs/azure-vm-web.yaml` | `azure-vm-stack` | Hardened Azure VM + Key Vault + Docker, NGINX, Node Exporter, Fail2Ban |
-| `examples/specs/aws-ec2-ssm.yaml` | `aws-ec2-stack` | Private AWS EC2 + KMS EBS + IMDSv2 + SSM Session Manager (no SSH) |
-| `examples/specs/vsphere-vm-postgres.yaml` | `vsphere-vm-stack` | On-prem vSphere VM with EFI Secure Boot + PostgreSQL & Node Exporter |
-| `examples/specs/k8s-platform-software.yaml` | `k8s-software-stack` | Helm releases (`ingress-nginx`, `cert-manager`, Prometheus/Grafana, ArgoCD) + NetworkPolicies |
-| `examples/specs/docker-software-stack.yaml` | `docker-software-stack` | Isolated Docker network running NGINX, PostgreSQL, Redis, and Grafana |
+| Spec File | Tier | Blueprint | What It Builds |
+|---|---|---|---|
+| `examples/specs/personal-homelab-suite.yaml` | Personal | `personal-homelab-suite` | Nextcloud, Jellyfin, Vaultwarden, Home Assistant, Pi-hole, Uptime Kuma, Caddy |
+| `examples/specs/personal-edge-zero-trust.yaml` | Personal | `personal-edge-network` | Tailscale ACLs/MagicDNS + Cloudflare Zero Trust Tunnel (zero open ports) |
+| `examples/specs/personal-proxmox-vm.yaml` | Personal | `proxmox-homelab-vm` | Proxmox VE VM (`bpg/proxmox`) with Docker, Tailscale, and Caddy |
+| `examples/specs/enterprise-vault-pki.yaml` | Enterprise | `enterprise-vault-platform` | HashiCorp Vault KVv2 + Internal PKI CA + GitHub OIDC auth |
+| `examples/specs/enterprise-keycloak-sso.yaml` | Enterprise | `enterprise-keycloak-sso` | Hardened Keycloak SSO Realm + OIDC PKCE client + RBAC groups |
+| `examples/specs/enterprise-aws-eks.yaml` | Enterprise | `enterprise-aws-eks-platform` | Official AWS VPC + private EKS cluster (`terraform-aws-modules`) |
+| `examples/specs/azure-vm-web.yaml` | Enterprise | `azure-vm-stack` | Hardened Azure VM + Key Vault + Docker, NGINX, Node Exporter, Fail2Ban |
+| `examples/specs/aws-ec2-ssm.yaml` | Enterprise | `aws-ec2-stack` | Private AWS EC2 + KMS EBS + IMDSv2 + SSM Session Manager (no SSH) |
+| `examples/specs/vsphere-vm-postgres.yaml` | Enterprise | `vsphere-vm-stack` | On-prem vSphere VM with EFI Secure Boot + PostgreSQL & Node Exporter |
+| `examples/specs/k8s-platform-software.yaml` | Enterprise | `k8s-software-stack` | Helm releases (`ingress-nginx`, `cert-manager`, Prometheus/Grafana, ArgoCD) + NetworkPolicies |
+| `examples/specs/docker-software-stack.yaml` | Both | `docker-software-stack` | Isolated Docker network running NGINX, PostgreSQL, Redis, and Grafana |

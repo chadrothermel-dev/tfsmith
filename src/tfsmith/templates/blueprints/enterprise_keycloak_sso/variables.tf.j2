@@ -1,0 +1,51 @@
+variable "project_name" {
+  description = "Short project identifier."
+  type        = string
+}
+
+variable "environment" {
+  description = "Deployment environment."
+  type        = string
+}
+
+variable "region" {
+  description = "Logical region."
+  type        = string
+  default     = "{{ spec.region }}"
+}
+
+variable "keycloak_url" {
+  description = "Keycloak HTTPS base URL."
+  type        = string
+  default     = "{{ params.keycloak_url }}"
+}
+
+variable "realm_name" {
+  description = "Base Keycloak realm name."
+  type        = string
+  default     = "{{ params.realm_name }}"
+}
+
+variable "app_client_id" {
+  description = "Confidential OIDC client ID."
+  type        = string
+  default     = "{{ params.app_client_id }}"
+}
+
+variable "app_redirect_uri" {
+  description = "Authorized OIDC redirect URI."
+  type        = string
+  default     = "{{ params.app_redirect_uri }}"
+}
+
+variable "allowed_cidr_blocks" {
+  description = "Trusted corporate CIDRs."
+  type        = list(string)
+  default     = {{ spec.security.allowed_cidr_blocks | tojson }}
+}
+
+variable "common_tags" {
+  description = "Governance metadata."
+  type        = map(string)
+  default     = {}
+}

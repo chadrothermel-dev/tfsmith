@@ -1,0 +1,14 @@
+output "cluster_name" {
+  description = "Amazon EKS Cluster Name."
+  value       = module.eks.cluster_name
+}
+
+output "cluster_endpoint" {
+  description = "Private Kubernetes API endpoint."
+  value       = module.eks.cluster_endpoint
+}
+
+output "vpc_id" {
+  description = "Created VPC ID."
+  value       = module.vpc.vpc_id
+}

@@ -1,0 +1,51 @@
+variable "project_name" {
+  description = "Short project identifier."
+  type        = string
+}
+
+variable "environment" {
+  description = "Deployment environment."
+  type        = string
+}
+
+variable "region" {
+  description = "Logical region."
+  type        = string
+  default     = "{{ spec.region }}"
+}
+
+variable "grafana_url" {
+  description = "Grafana HTTPS URL."
+  type        = string
+  default     = "{{ params.grafana_url }}"
+}
+
+variable "prometheus_url" {
+  description = "Prometheus datasource URL."
+  type        = string
+  default     = "{{ params.prometheus_url }}"
+}
+
+variable "loki_url" {
+  description = "Loki datasource URL."
+  type        = string
+  default     = "{{ params.loki_url }}"
+}
+
+variable "alert_email" {
+  description = "SRE / On-Call notification email address."
+  type        = string
+  default     = "{{ params.alert_email }}"
+}
+
+variable "allowed_cidr_blocks" {
+  description = "Trusted corporate CIDRs."
+  type        = list(string)
+  default     = {{ spec.security.allowed_cidr_blocks | tojson }}
+}
+
+variable "common_tags" {
+  description = "Governance tags."
+  type        = map(string)
+  default     = {}
+}

@@ -13,7 +13,20 @@ def test_cli_list_and_doctor() -> None:
     res = runner.invoke(app, ["list"])
     assert res.exit_code == 0
     assert "azure-vm-stack" in res.stdout
-    assert "k8s-software-stack" in res.stdout
+    assert "proxmox-homelab-vm" in res.stdout
+    assert "enterprise-vault-platform" in res.stdout
+
+    res_personal = runner.invoke(app, ["list", "--tier", "personal"])
+    assert res_personal.exit_code == 0
+    assert "personal-homelab-suite" in res_personal.stdout
+    assert "nextcloud" in res_personal.stdout
+    assert "enterprise-vault-platform" not in res_personal.stdout
+
+    res_enterprise = runner.invoke(app, ["list", "--tier", "enterprise"])
+    assert res_enterprise.exit_code == 0
+    assert "enterprise-keycloak-sso" in res_enterprise.stdout
+    assert "hashicorp-vault" in res_enterprise.stdout
+    assert "personal-homelab-suite" not in res_enterprise.stdout
 
     doc = runner.invoke(app, ["doctor"])
     assert doc.exit_code == 0

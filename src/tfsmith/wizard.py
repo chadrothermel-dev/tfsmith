@@ -13,6 +13,7 @@ from tfsmith.blueprints import get_blueprint, list_blueprints
 from tfsmith.models import (
     BackendConfig,
     BackendKind,
+    BlueprintTier,
     CicdConfig,
     CicdProvider,
     ProjectSpec,
@@ -30,16 +31,22 @@ def run_interactive_wizard(console: Console) -> tuple[ProjectSpec, Path]:
         )
     )
 
-    # 1. Blueprint selection
-    blueprints = list_blueprints()
+    # 1. Tier & Blueprint selection
+    tier_choice = Prompt.ask(
+        "Filter blueprints by tier",
+        choices=["all", "personal", "enterprise"],
+        default="all",
+    )
+    selected_tier = None if tier_choice == "all" else BlueprintTier(tier_choice)
+    blueprints = list_blueprints(tier=selected_tier)
     table = Table(title="Available System & Software Blueprints", show_lines=False)
     table.add_column("#", style="bold cyan", width=3)
-    table.add_column("Blueprint ID", style="bold green")
-    table.add_column("Category", style="magenta")
+    table.add_column("Blueprint ID", style="bold green", no_wrap=True)
+    table.add_column("Tier", style="yellow", no_wrap=True)
     table.add_column("Summary")
 
     for idx, bp in enumerate(blueprints, start=1):
-        table.add_row(str(idx), bp.id, bp.category.value, bp.summary)
+        table.add_row(str(idx), bp.id, bp.tier.value, bp.summary)
     console.print(table)
 
     bp_choices = [str(i) for i in range(1, len(blueprints) + 1)]

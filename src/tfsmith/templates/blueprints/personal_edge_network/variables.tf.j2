@@ -1,0 +1,57 @@
+variable "project_name" {
+  description = "Short project identifier."
+  type        = string
+}
+
+variable "environment" {
+  description = "Deployment environment."
+  type        = string
+}
+
+variable "region" {
+  description = "Logical edge/site."
+  type        = string
+  default     = "{{ spec.region }}"
+}
+
+variable "tailnet_domain" {
+  description = "Tailscale tailnet domain (e.g. example.ts.net)."
+  type        = string
+  default     = "{{ params.tailnet_domain }}"
+}
+
+variable "cloudflare_account_id" {
+  description = "Cloudflare Account ID."
+  type        = string
+  default     = "{{ params.cloudflare_account_id }}"
+}
+
+variable "cloudflare_zone_id" {
+  description = "Cloudflare DNS Zone ID."
+  type        = string
+  default     = "{{ params.cloudflare_zone_id }}"
+}
+
+variable "app_hostname" {
+  description = "Public FQDN routed through Cloudflare Zero Trust Tunnel."
+  type        = string
+  default     = "{{ params.app_hostname }}"
+}
+
+variable "local_service_url" {
+  description = "Local origin URL on your homelab host."
+  type        = string
+  default     = "{{ params.local_service_url }}"
+}
+
+variable "allowed_cidr_blocks" {
+  description = "Trusted CIDRs."
+  type        = list(string)
+  default     = {{ spec.security.allowed_cidr_blocks | tojson }}
+}
+
+variable "common_tags" {
+  description = "Governance tags."
+  type        = map(string)
+  default     = {}
+}

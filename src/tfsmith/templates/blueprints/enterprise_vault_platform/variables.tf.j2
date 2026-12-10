@@ -1,0 +1,51 @@
+variable "project_name" {
+  description = "Short project identifier."
+  type        = string
+}
+
+variable "environment" {
+  description = "Deployment environment."
+  type        = string
+}
+
+variable "region" {
+  description = "Logical region."
+  type        = string
+  default     = "{{ spec.region }}"
+}
+
+variable "vault_address" {
+  description = "HashiCorp Vault HTTPS endpoint."
+  type        = string
+  default     = "{{ params.vault_address }}"
+}
+
+variable "kv_mount_path" {
+  description = "Base mount path for KVv2 secrets engine."
+  type        = string
+  default     = "{{ params.kv_mount_path }}"
+}
+
+variable "pki_common_name" {
+  description = "Internal domain allowed for PKI certificates."
+  type        = string
+  default     = "{{ params.pki_common_name }}"
+}
+
+variable "oidc_discovery_url" {
+  description = "OIDC discovery URL for CI/CD JWT federation."
+  type        = string
+  default     = "{{ params.oidc_discovery_url }}"
+}
+
+variable "allowed_cidr_blocks" {
+  description = "Trusted corporate CIDRs."
+  type        = list(string)
+  default     = {{ spec.security.allowed_cidr_blocks | tojson }}
+}
+
+variable "common_tags" {
+  description = "Governance metadata."
+  type        = map(string)
+  default     = {}
+}

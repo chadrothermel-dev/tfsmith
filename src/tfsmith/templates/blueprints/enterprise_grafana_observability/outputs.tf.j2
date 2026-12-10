@@ -1,0 +1,14 @@
+output "grafana_folder_uid" {
+  description = "Created Grafana folder UID."
+  value       = grafana_folder.platform.uid
+}
+
+output "prometheus_datasource_uid" {
+  description = "Prometheus datasource UID."
+  value       = grafana_data_source.prometheus.uid
+}
+
+output "loki_datasource_uid" {
+  description = "Loki datasource UID."
+  value       = grafana_data_source.loki.uid
+}

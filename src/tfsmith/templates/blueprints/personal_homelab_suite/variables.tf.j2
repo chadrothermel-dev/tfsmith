@@ -1,0 +1,45 @@
+variable "project_name" {
+  description = "Short project identifier."
+  type        = string
+}
+
+variable "environment" {
+  description = "Deployment environment."
+  type        = string
+}
+
+variable "region" {
+  description = "Logical homelab host."
+  type        = string
+  default     = "{{ spec.region }}"
+}
+
+variable "docker_host" {
+  description = "Docker daemon socket or SSH endpoint."
+  type        = string
+  default     = "{{ params.docker_host }}"
+}
+
+variable "network_subnet" {
+  description = "Isolated Docker bridge subnet."
+  type        = string
+  default     = "{{ params.network_subnet }}"
+}
+
+variable "timezone" {
+  description = "Container timezone (IANA format)."
+  type        = string
+  default     = "{{ params.timezone }}"
+}
+
+variable "allowed_cidr_blocks" {
+  description = "Trusted LAN CIDRs."
+  type        = list(string)
+  default     = {{ spec.security.allowed_cidr_blocks | tojson }}
+}
+
+variable "common_tags" {
+  description = "Standard governance labels."
+  type        = map(string)
+  default     = {}
+}

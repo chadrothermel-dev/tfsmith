@@ -1,0 +1,21 @@
+# Example (Personal): Zero-Port-Forwarding Home Access via Tailscale + Cloudflare Tunnel
+project_name: home-zero-trust
+blueprint: personal-edge-network
+description: Tailscale ACLs + MagicDNS paired with Cloudflare Zero Trust Tunnel for secure remote homelab access
+owner: personal-homelab
+cost_center: HOME-LAB
+environments:
+  - prod
+region: global-edge
+backend:
+  kind: local
+cicd:
+  provider: github-actions
+  use_oidc: false
+  enable_drift_detection: false
+parameters:
+  tailnet_domain: "myhome.ts.net"
+  cloudflare_account_id: "replace-with-account-id"
+  cloudflare_zone_id: "replace-with-zone-id"
+  app_hostname: "apps.example.com"
+  local_service_url: "http://127.0.0.1:8082"

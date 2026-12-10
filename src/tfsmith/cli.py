@@ -29,6 +29,7 @@ from tfsmith.deployer import DeployOrchestrator, DeployResult, check_local_tools
 from tfsmith.models import (
     BackendConfig,
     BackendKind,
+    BlueprintTier,
     CicdConfig,
     CicdProvider,
     ProjectSpec,
@@ -155,39 +156,71 @@ def _render_deploy_result(result: DeployResult) -> None:
 
 
 @app.command("list")
-def list_catalog() -> None:
-    """List all supported system blueprints and software presets."""
-    bp_table = Table(title="System & Software Blueprints", show_lines=False)
+def list_catalog(
+    tier: Annotated[
+        BlueprintTier | None,
+        typer.Option("--tier", "-t", help="Filter catalog by tier: personal, enterprise, or both."),
+    ] = None,
+) -> None:
+    """List all supported system blueprints and Personal/Enterprise software presets."""
+    tier_color = {
+        BlueprintTier.PERSONAL: "bold cyan",
+        BlueprintTier.ENTERPRISE: "bold yellow",
+        BlueprintTier.BOTH: "bold green",
+    }
+
+    bp_table = Table(title="System & Software Blueprints (Terraform Registry)", show_lines=False)
     bp_table.add_column("Blueprint ID", style="bold green", no_wrap=True)
-    bp_table.add_column("Category", style="magenta", no_wrap=True)
+    bp_table.add_column("Tier", no_wrap=True)
     bp_table.add_column("Provider", style="cyan", no_wrap=True)
-    bp_table.add_column("Default Backend", no_wrap=True)
+    bp_table.add_column("Registry Sources", style="dim")
     bp_table.add_column("Summary")
 
-    for bp in list_blueprints():
+    for bp in list_blueprints(tier=tier):
+        t_style = tier_color[bp.tier]
         bp_table.add_row(
             bp.id,
-            bp.category.value,
+            f"[{t_style}]{bp.tier.value}[/{t_style}]",
             bp.provider.value,
-            bp.default_backend.value,
+            ", ".join(bp.registry_sources) or "-",
             bp.summary,
         )
     console.print(bp_table)
 
+    def _matches_tier(item_tier: str) -> bool:
+        if not tier or tier == BlueprintTier.BOTH:
+            return True
+        return item_tier in (tier.value, "both")
+
     sw_table = Table(title="VM Cloud-Init Software Presets", show_lines=False)
-    sw_table.add_column("Preset", style="bold cyan")
+    sw_table.add_column("Preset", style="bold cyan", no_wrap=True)
+    sw_table.add_column("Tier", no_wrap=True)
     sw_table.add_column("Name", style="bold")
     sw_table.add_column("Description")
     for key, meta in SOFTWARE_PRESETS.items():
-        sw_table.add_row(key, meta["name"], meta["description"])
+        if _matches_tier(meta["tier"]):
+            sw_table.add_row(key, meta["tier"], meta["name"], meta["description"])
     console.print(sw_table)
 
-    console.print(
-        f"[bold]Kubernetes Helm Catalog:[/bold] {', '.join(K8S_SOFTWARE_CATALOG.keys())}"
-    )
-    console.print(
-        f"[bold]Docker Software Catalog:[/bold] {', '.join(DOCKER_SOFTWARE_CATALOG.keys())}"
-    )
+    docker_table = Table(title="Docker Self-Hosted Software Catalog (Personal & Enterprise)", show_lines=False)
+    docker_table.add_column("Package", style="bold cyan", no_wrap=True)
+    docker_table.add_column("Tier", no_wrap=True)
+    docker_table.add_column("Image", style="dim")
+    docker_table.add_column("Description")
+    for key, meta in DOCKER_SOFTWARE_CATALOG.items():
+        if _matches_tier(meta["tier"]):
+            docker_table.add_row(key, meta["tier"], meta["image"], meta["description"])
+    console.print(docker_table)
+
+    k8s_table = Table(title="Kubernetes Helm Software Catalog", show_lines=False)
+    k8s_table.add_column("Package", style="bold cyan", no_wrap=True)
+    k8s_table.add_column("Tier", no_wrap=True)
+    k8s_table.add_column("Chart Version", style="dim", no_wrap=True)
+    k8s_table.add_column("Description")
+    for key, meta in K8S_SOFTWARE_CATALOG.items():
+        if _matches_tier(meta["tier"]):
+            k8s_table.add_row(key, meta["tier"], meta["version"], meta["description"])
+    console.print(k8s_table)
 
 
 @app.command("new")

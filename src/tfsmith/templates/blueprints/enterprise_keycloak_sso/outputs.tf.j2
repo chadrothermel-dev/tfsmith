@@ -1,0 +1,15 @@
+output "realm_id" {
+  description = "Created Keycloak Realm ID."
+  value       = keycloak_realm.enterprise.id
+}
+
+output "oidc_client_id" {
+  description = "Confidential OIDC Client ID."
+  value       = keycloak_openid_client.platform_app.client_id
+}
+
+output "oidc_client_secret" {
+  description = "Generated OIDC Client Secret (sensitive)."
+  value       = keycloak_openid_client.platform_app.client_secret
+  sensitive   = true
+}

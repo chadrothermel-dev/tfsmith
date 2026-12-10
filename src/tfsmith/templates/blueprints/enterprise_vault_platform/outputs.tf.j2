@@ -1,0 +1,14 @@
+output "kv_mount_path" {
+  description = "Provisioned KVv2 secrets engine path."
+  value       = vault_mount.kv.path
+}
+
+output "pki_role_name" {
+  description = "Provisioned internal PKI issuing role."
+  value       = vault_pki_secret_backend_role.service_tls.name
+}
+
+output "readonly_policy_name" {
+  description = "Least-privilege workload Vault policy."
+  value       = vault_policy.app_readonly.name
+}

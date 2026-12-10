@@ -1,0 +1,26 @@
+# Example (Enterprise): Keycloak SSO Identity Provider + Hardened Realm
+project_name: corp-sso-idp
+blueprint: enterprise-keycloak-sso
+description: Enterprise Keycloak SSO realm with brute-force protection, strong password policy, and OIDC PKCE
+owner: identity-engineering
+cost_center: SEC-IAM-02
+environments:
+  - dev
+  - prod
+region: eastus2
+backend:
+  kind: azurerm
+  resource_group: rg-tfstate-security
+  storage_account: sttfstatesec01
+  container_name: tfstate
+  region: eastus2
+  key: stacks/corp-sso-idp/terraform.tfstate
+cicd:
+  provider: both
+  use_oidc: true
+  enable_drift_detection: true
+parameters:
+  keycloak_url: "https://sso.corp.internal"
+  realm_name: "enterprise-sso"
+  app_client_id: "platform-portal"
+  app_redirect_uri: "https://portal.corp.internal/oauth2/callback"

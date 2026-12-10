@@ -1,0 +1,93 @@
+variable "project_name" {
+  description = "Short project identifier."
+  type        = string
+}
+
+variable "environment" {
+  description = "Deployment environment."
+  type        = string
+}
+
+variable "region" {
+  description = "Logical Proxmox node/site."
+  type        = string
+  default     = "{{ spec.region }}"
+}
+
+variable "proxmox_endpoint" {
+  description = "Proxmox VE API URL (e.g. https://pve.home.arpa:8006/)."
+  type        = string
+  default     = "{{ params.proxmox_endpoint }}"
+}
+
+variable "node_name" {
+  description = "Target Proxmox node name."
+  type        = string
+  default     = "{{ params.node_name }}"
+}
+
+variable "template_vm_id" {
+  description = "VM ID of the Ubuntu cloud-init golden template."
+  type        = number
+  default     = {{ params.template_vm_id }}
+}
+
+variable "datastore_id" {
+  description = "Proxmox storage pool ID."
+  type        = string
+  default     = "{{ params.datastore_id }}"
+}
+
+variable "bridge" {
+  description = "Proxmox network bridge."
+  type        = string
+  default     = "{{ params.bridge }}"
+}
+
+variable "vlan_id" {
+  description = "Optional VLAN tag (0 disables VLAN tagging)."
+  type        = number
+  default     = {{ params.vlan_id }}
+}
+
+variable "cpu_cores" {
+  description = "vCPU cores."
+  type        = number
+  default     = {{ params.cpu_cores }}
+}
+
+variable "memory_mb" {
+  description = "Memory in MB."
+  type        = number
+  default     = {{ params.memory_mb }}
+}
+
+variable "disk_size_gb" {
+  description = "Primary disk size in GB."
+  type        = number
+  default     = {{ params.disk_size_gb }}
+}
+
+variable "admin_username" {
+  description = "Admin SSH username."
+  type        = string
+  default     = "{{ params.admin_username }}"
+}
+
+variable "ssh_public_key" {
+  description = "SSH public key (supply via TF_VAR_ssh_public_key)."
+  type        = string
+  sensitive   = true
+}
+
+variable "allowed_cidr_blocks" {
+  description = "Trusted home/LAN CIDRs."
+  type        = list(string)
+  default     = {{ spec.security.allowed_cidr_blocks | tojson }}
+}
+
+variable "common_tags" {
+  description = "Governance tags."
+  type        = map(string)
+  default     = {}
+}

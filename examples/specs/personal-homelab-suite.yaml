@@ -1,0 +1,25 @@
+# Example (Personal): Self-Hosted Homelab Software Suite (Nextcloud, Jellyfin, Vaultwarden, Home Assistant, Pi-hole, Uptime Kuma)
+project_name: my-homelab-apps
+blueprint: personal-homelab-suite
+description: Self-hosted personal apps running on an isolated Docker network with loopback bindings
+owner: personal-homelab
+cost_center: HOME-LAB
+environments:
+  - prod
+region: homelab-host
+software_packages:
+  - nextcloud
+  - jellyfin
+  - vaultwarden
+  - home-assistant
+  - pihole
+  - uptime-kuma
+  - caddy
+backend:
+  kind: local
+cicd:
+  provider: none
+parameters:
+  docker_host: "unix:///var/run/docker.sock"
+  network_subnet: "172.29.0.0/24"
+  timezone: "America/New_York"

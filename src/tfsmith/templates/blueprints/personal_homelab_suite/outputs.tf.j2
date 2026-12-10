@@ -1,0 +1,13 @@
+output "network_name" {
+  description = "Isolated homelab Docker bridge network."
+  value       = docker_network.homelab.name
+}
+
+output "deployed_apps" {
+  description = "Self-hosted personal applications managed by Terraform."
+  value       = [
+{% for pkg in docker_software %}
+    "{{ pkg.id }} (http://127.0.0.1:{{ pkg.external_port }})",
+{% endfor %}
+  ]
+}

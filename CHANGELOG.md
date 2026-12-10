@@ -5,6 +5,24 @@ All notable changes to **tfsmith** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-10
+
+### Added
+- **Personal & Enterprise Tiers** across all blueprints and software catalogs, with CLI filtering (`tfsmith list --tier personal` / `tfsmith list --tier enterprise`) and interactive tier filtering in `tfsmith new`.
+- **3 New Personal / Homelab Blueprints** using official & community Terraform Registry providers:
+  - `proxmox-homelab-vm` (`bpg/proxmox ~> 0.125`) — Hardened Proxmox VE VM clone with QEMU guest agent, VLAN tagging, and cloud-init personal software bootstrap.
+  - `personal-homelab-suite` (`kreuzwerker/docker ~> 3.0`) — Self-hosted personal apps (`nextcloud`, `jellyfin`, `home-assistant`, `vaultwarden`, `pihole`, `gitea`, `uptime-kuma`, `caddy`) on isolated Docker networks with loopback bindings, persistent volumes, and `no-new-privileges`.
+  - `personal-edge-network` (`tailscale/tailscale ~> 0.30` + `cloudflare/cloudflare ~> 5.30`) — Zero-port-forwarding personal network combining Tailscale ACLs/MagicDNS and Cloudflare Zero Trust Tunnel + DNS.
+- **4 New Enterprise Platform Blueprints** using official Terraform Registry providers & modules:
+  - `enterprise-vault-platform` (`hashicorp/vault ~> 5.14`) — KVv2 secrets engine, internal PKI CA & issuing role, CI/CD JWT/OIDC auth backend, and least-privilege workload policies.
+  - `enterprise-keycloak-sso` (`keycloak/keycloak ~> 5.11`) — Hardened SSO Realm (TLS, brute-force protection, strong password policy), confidential OIDC PKCE client, and RBAC groups.
+  - `enterprise-grafana-observability` (`grafana/grafana ~> 5.2`) — Observability-as-code with folders, Prometheus/Loki datasources, SRE contact points, and golden-signal alert rules.
+  - `enterprise-aws-eks-platform` (`terraform-aws-modules/vpc/aws ~> 5.0` + `terraform-aws-modules/eks/aws ~> 21.0`) — Private Amazon EKS cluster with KMS secrets encryption and managed node groups.
+- **Expanded Software Catalogs (36+ packages)**:
+  - **Personal VM & Docker**: `tailscale`, `caddy`, `syncthing`, `nextcloud`, `jellyfin`, `home-assistant`, `vaultwarden`, `pihole`, `gitea`, `uptime-kuma`.
+  - **Enterprise VM, Docker & Kubernetes (Helm)**: `auditd`, `crowdsec`, `otel-collector`, `hashicorp-vault`, `keycloak`, `external-secrets`, `loki`, `falco`, `trivy-operator`, `sonarqube`, `harbor`, `gitlab-runner`, `prometheus`.
+- **6 New Example YAML Specs** in `examples/specs/` covering Personal Homelab, Proxmox VE, Tailscale+Cloudflare, Enterprise Vault, Enterprise Keycloak SSO, and Enterprise AWS EKS.
+
 ## [1.0.0] - 2026-12-10
 
 ### Added

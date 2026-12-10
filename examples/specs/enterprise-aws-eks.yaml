@@ -1,0 +1,27 @@
+# Example (Enterprise): Official AWS VPC + EKS Platform Modules
+project_name: corp-eks-prod
+blueprint: enterprise-aws-eks-platform
+description: Private Amazon EKS cluster built on official terraform-aws-modules/vpc and terraform-aws-modules/eks
+owner: cloud-platform
+cost_center: ENG-K8S-01
+environments:
+  - dev
+  - prod
+region: us-east-1
+backend:
+  kind: s3
+  bucket: corp-tfstate-prod
+  region: us-east-1
+  key: stacks/corp-eks-prod/terraform.tfstate
+  encrypt: true
+cicd:
+  provider: github-actions
+  use_oidc: true
+  enable_drift_detection: true
+parameters:
+  kubernetes_version: "1.33"
+  vpc_cidr: "10.60.0.0/16"
+  node_instance_type: "m6i.large"
+  node_min_size: 2
+  node_desired_size: 3
+  node_max_size: 6

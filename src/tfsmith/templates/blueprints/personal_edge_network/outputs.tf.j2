@@ -1,0 +1,9 @@
+output "cloudflare_tunnel_id" {
+  description = "Created Cloudflare Zero Trust Tunnel ID."
+  value       = cloudflare_zero_trust_tunnel_cloudflared.homelab.id
+}
+
+output "app_url" {
+  description = "Zero-Trust proxied application URL."
+  value       = "https://${var.app_hostname}"
+}

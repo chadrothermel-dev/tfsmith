@@ -18,14 +18,18 @@
 
 ## Key Features
 
-- **7 Production-Hardened Blueprints** covering cloud systems, on-prem virtualization, and software platforms:
-  - `azure-vm-stack` — Azure VNet, least-privilege NSG, Key Vault (RBAC + private), Managed Identity, encrypted Linux VM + cloud-init software bootstrap.
-  - `azure-aks-stack` — Hardened AKS cluster with Managed Identity, Cilium network policy, Workload Identity, Key Vault CSI, and Log Analytics.
-  - `aws-ec2-stack` — Private VPC, zero-public-SSH Security Group, SSM Session Manager IAM Role, KMS-encrypted gp3 EBS, and IMDSv2 enforcement.
-  - `gcp-gce-stack` — Custom VPC, IAP-only SSH firewall, least-privilege Service Account, Shielded GCE VM (Secure Boot + vTPM), and OS Login.
-  - `vsphere-vm-stack` — On-prem VMware vSphere VM clone from golden template with EFI Secure Boot, clipboard isolation, and cloud-init software bootstrap.
-  - `k8s-software-stack` — Terraform Helm + Kubernetes stack with pinned chart versions (`ingress-nginx`, `cert-manager`, `kube-prometheus-stack`, `argocd`), Pod Security Admission, and default-deny `NetworkPolicy`.
-  - `docker-software-stack` — Self-hosted containerized software (`nginx`, `postgres`, `redis`, `grafana`) with pinned tags, `no-new-privileges`, loopback bindings, and isolated bridge networking.
+- **14 Production-Hardened Blueprints (Personal & Enterprise)** backed by official & community Terraform Registry providers and modules:
+  - **Personal / Homelab**:
+    - `proxmox-homelab-vm` (`bpg/proxmox`) — Hardened Proxmox VE VM clone + cloud-init personal software stack.
+    - `personal-homelab-suite` (`kreuzwerker/docker`) — Self-hosted personal apps (`nextcloud`, `jellyfin`, `home-assistant`, `vaultwarden`, `pihole`, `gitea`, `uptime-kuma`, `caddy`) on isolated Docker networks.
+    - `personal-edge-network` (`tailscale/tailscale` + `cloudflare/cloudflare`) — Zero-port-forwarding home/remote access via Tailscale ACLs + Cloudflare Zero Trust Tunnel.
+  - **Enterprise Software & Platforms**:
+    - `enterprise-vault-platform` (`hashicorp/vault`) — KVv2 secrets, internal PKI CA, CI/CD JWT/OIDC auth, and least-privilege policies.
+    - `enterprise-keycloak-sso` (`keycloak/keycloak`) — Hardened SSO Realm (TLS, brute-force protection, OIDC PKCE) and RBAC groups.
+    - `enterprise-grafana-observability` (`grafana/grafana`) — Observability-as-code with Prometheus/Loki datasources and golden-signal alerts.
+    - `enterprise-aws-eks-platform` (`terraform-aws-modules/vpc/aws` + `terraform-aws-modules/eks/aws`) — Private Amazon EKS cluster with KMS secrets encryption.
+  - **Core Cloud, On-Prem & Container Platforms**:
+    - `azure-vm-stack`, `azure-aks-stack`, `aws-ec2-stack`, `gcp-gce-stack`, `vsphere-vm-stack`, `k8s-software-stack` (Vault, Keycloak, ArgoCD, Falco, Trivy Operator, SonarQube, Harbor, Prometheus/Loki), and `docker-software-stack`.
 - **Built-in Security & Compliance Auditor (`tfsmith audit`)**:
   - 12 built-in offline IaC security rules with CWE mappings and actionable remediations.
   - Automatically orchestrates `trivy` and `tflint` when installed.
@@ -75,7 +79,14 @@ tfsmith doctor
 ### 2. Browse Available Blueprints & Software Presets
 
 ```bash
+# View everything (14 blueprints + 36+ Personal & Enterprise software packages)
 tfsmith list
+
+# Filter for Personal / Homelab only
+tfsmith list --tier personal
+
+# Filter for Enterprise only
+tfsmith list --tier enterprise
 ```
 
 ### 3. Option A — Interactive Wizard (Fastest for Humans)

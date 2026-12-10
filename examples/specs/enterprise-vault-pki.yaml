@@ -1,0 +1,26 @@
+# Example (Enterprise): HashiCorp Vault Secrets, Internal PKI & GitHub OIDC Auth
+project_name: corp-vault-core
+blueprint: enterprise-vault-platform
+description: Enterprise HashiCorp Vault configuration-as-code with KVv2, internal PKI CA, and OIDC auth
+owner: security-engineering
+cost_center: SEC-IAM-01
+environments:
+  - dev
+  - prod
+region: eastus2
+backend:
+  kind: azurerm
+  resource_group: rg-tfstate-security
+  storage_account: sttfstatesec01
+  container_name: tfstate
+  region: eastus2
+  key: stacks/corp-vault-core/terraform.tfstate
+cicd:
+  provider: github-actions
+  use_oidc: true
+  enable_drift_detection: true
+parameters:
+  vault_address: "https://vault.corp.internal:8200"
+  pki_common_name: "corp.internal"
+  oidc_discovery_url: "https://token.actions.githubusercontent.com"
+  kv_mount_path: "enterprise-secrets"
