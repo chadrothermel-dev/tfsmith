@@ -61,8 +61,49 @@ class DriftReport(BaseModel):
     drift_detected: bool
     status: str  # CLEAN | DRIFT_DETECTED | ERROR | DRY_RUN
     summary: str
+    plan_summary: str = ""
+    changed_resources: list[str] = Field(default_factory=list)
+    diff_excerpt: str = ""
     details: str = ""
     timestamp_utc: str
+
+
+def parse_terraform_drift_output(plan_stdout: str) -> tuple[str, list[str], str]:
+    """Extract the Plan summary line, affected resources, and focused diff from terraform plan output."""
+    lines = plan_stdout.splitlines()
+    plan_summary = ""
+    changed_resources: list[str] = []
+    diff_lines: list[str] = []
+
+    in_diff = False
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("Plan:") or stripped.startswith("No changes."):
+            plan_summary = stripped
+        if stripped.startswith("# ") and any(
+            kw in stripped
+            for kw in (
+                "will be updated",
+                "will be created",
+                "will be destroyed",
+                "must be replaced",
+                "has changed",
+                "has been deleted",
+            )
+        ):
+            changed_resources.append(stripped.lstrip("# ").strip())
+            in_diff = True
+        if stripped.startswith("Terraform will perform the following actions:") or stripped.startswith(
+            "Objects have changed outside of Terraform"
+        ):
+            in_diff = True
+        if in_diff:
+            if stripped.startswith("Saved the plan to:") or stripped.startswith("To perform exactly these actions"):
+                break
+            diff_lines.append(line)
+
+    diff_excerpt = "\n".join(diff_lines).strip()
+    return plan_summary, changed_resources, diff_excerpt
 
 
 @dataclass
@@ -404,8 +445,15 @@ def format_drift_report_markdown(report: DriftReport) -> str:
         f"- **Status**: **{report.status}**",
         f"- **Summary**: {report.summary}",
     ]
-    if report.details.strip():
-        lines.extend(["", "```text", report.details.strip()[:3500], "```"])
+    if report.plan_summary:
+        lines.append(f"- **Terraform Plan**: `{report.plan_summary}`")
+    if report.changed_resources:
+        lines.extend(["", "## Affected Resources"])
+        for res in report.changed_resources:
+            lines.append(f"- `{res}`")
+    diff_body = report.diff_excerpt or report.details
+    if diff_body.strip():
+        lines.extend(["", "## Diff Details", "```diff", diff_body.strip()[:3500], "```"])
     return "\n".join(lines) + "\n"
 
 

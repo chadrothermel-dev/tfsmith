@@ -44,6 +44,7 @@ from tfsmith.monitor import (
     UpdateStatus,
     format_drift_report_markdown,
     format_update_report_markdown,
+    parse_terraform_drift_output,
     send_webhook_alert,
 )
 from tfsmith.scheduler import generate_schedule_scripts
@@ -553,10 +554,73 @@ def _render_update_report(
             console.print(f"[yellow]Webhook alert failed: {msg}[/yellow]")
 
 
+def _resolve_env(project_dir: Path, requested_env: str | None, fallback: str = "dev") -> str:
+    """Resolve target environment, auto-selecting if envs/ contains a single *.tfvars file."""
+    if requested_env:
+        return requested_env
+    envs_dir = project_dir / "envs"
+    if envs_dir.is_dir():
+        available = sorted(p.stem for p in envs_dir.glob("*.tfvars"))
+        if len(available) == 1:
+            return available[0]
+        if fallback in available:
+            return fallback
+        if available:
+            return available[0]
+    return fallback
+
+
+def _render_drift_details(drift_report: DriftReport) -> None:
+    """Print a human-readable, color-coded breakdown of exactly what drifted."""
+    if not drift_report.drift_detected:
+        if drift_report.status == "CLEAN":
+            console.print(f"[bold green]CLEAN:[/bold green] {drift_report.summary}")
+        return
+
+    header_lines: list[str] = []
+    if drift_report.plan_summary:
+        header_lines.append(f"[bold yellow]{drift_report.plan_summary}[/bold yellow]")
+    if drift_report.changed_resources:
+        header_lines.append("[bold]Affected Resources:[/bold]")
+        for res in drift_report.changed_resources:
+            header_lines.append(f"  • [cyan]{res}[/cyan]")
+
+    diff_body = drift_report.diff_excerpt or drift_report.details
+    styled_diff_lines: list[str] = []
+    for raw_line in diff_body.splitlines()[:120]:
+        escaped = raw_line.replace("[", r"\[")
+        s = raw_line.lstrip()
+        if s.startswith("+ "):
+            styled_diff_lines.append(f"[green]{escaped}[/green]")
+        elif s.startswith("- "):
+            styled_diff_lines.append(f"[red]{escaped}[/red]")
+        elif s.startswith("~ ") or s.startswith("-/+"):
+            styled_diff_lines.append(f"[yellow]{escaped}[/yellow]")
+        elif s.startswith("# "):
+            styled_diff_lines.append(f"[bold cyan]{escaped}[/bold cyan]")
+        else:
+            styled_diff_lines.append(escaped)
+
+    sections = "\n".join(header_lines)
+    if styled_diff_lines:
+        sections += ("\n\n" if sections else "") + "\n".join(styled_diff_lines)
+
+    console.print(
+        Panel(
+            sections or "Drift detected, but Terraform did not output detailed diff lines.",
+            title=f"Drift Details — What Changed ({drift_report.environment})",
+            border_style="yellow",
+        )
+    )
+
+
 @app.command("drift")
 def drift_check(
     path: Annotated[Path, typer.Argument(help="Terraform project directory.")] = Path("."),
-    env: Annotated[str, typer.Option("--env", "-e", help="Target environment.")] = "prod",
+    env: Annotated[
+        str | None,
+        typer.Option("--env", "-e", help="Target environment (auto-detected if omitted)."),
+    ] = None,
     fmt: Annotated[
         str, typer.Option("--format", "-f", help="Output format: table, json, or markdown.")
     ] = "table",
@@ -571,13 +635,15 @@ def drift_check(
         bool, typer.Option("--dry-run", help="Preview drift check commands.")
     ] = False,
 ) -> None:
-    """Detect infrastructure drift using `terraform plan -detailed-exitcode` with optional alerting."""
-    orch = DeployOrchestrator(path, environment=env)
+    """Detect infrastructure drift using `terraform plan -detailed-exitcode` with detailed diff output."""
+    resolved_env = _resolve_env(path, env, fallback="prod")
+    orch = DeployOrchestrator(path, environment=resolved_env)
     result = orch.plan(skip_audit=True, dry_run=dry_run, detailed_exitcode=True)
 
     drift_detected = any(s.name == "plan" and s.returncode == 2 for s in result.steps)
     plan_step = next((s for s in result.steps if s.name == "plan"), None)
     details = (plan_step.stdout if plan_step else "") or (result.error or "")
+    plan_summary, changed_resources, diff_excerpt = parse_terraform_drift_output(details)
 
     if dry_run:
         status = "DRY_RUN"
@@ -587,17 +653,25 @@ def drift_check(
         summary = result.error or "Drift scan failed."
     elif drift_detected:
         status = "DRIFT_DETECTED"
-        summary = f"Out-of-band infrastructure changes detected in environment '{env}'."
+        summary = (
+            f"Out-of-band changes detected in '{resolved_env}' "
+            f"({len(changed_resources)} resource(s) affected)."
+            if changed_resources
+            else f"Out-of-band infrastructure changes detected in environment '{resolved_env}'."
+        )
     else:
         status = "CLEAN"
-        summary = f"No infrastructure drift detected in environment '{env}'."
+        summary = f"No infrastructure drift detected in environment '{resolved_env}'."
 
     drift_report = DriftReport(
         target_dir=str(path.resolve()),
-        environment=env,
+        environment=resolved_env,
         drift_detected=drift_detected,
         status=status,
         summary=summary,
+        plan_summary=plan_summary,
+        changed_resources=changed_resources,
+        diff_excerpt=diff_excerpt,
         details=details,
         timestamp_utc=datetime.now(UTC).isoformat(),
     )
@@ -616,9 +690,10 @@ def drift_check(
             print(md_text)
     else:
         _render_deploy_result(result)
+        _render_drift_details(drift_report)
 
     if webhook and drift_detected:
-        ok, msg = send_webhook_alert(webhook, f"[tfsmith] DRIFT DETECTED ({env})", md_text)
+        ok, msg = send_webhook_alert(webhook, f"[tfsmith] DRIFT DETECTED ({resolved_env})", md_text)
         if ok:
             console.print(f"[green]Drift webhook alert sent ({msg}).[/green]")
         else:
@@ -673,7 +748,10 @@ def check_updates(
 @app.command("watch")
 def watch_project(
     path: Annotated[Path, typer.Argument(help="Terraform project directory.")] = Path("."),
-    env: Annotated[str, typer.Option("--env", "-e", help="Target environment.")] = "prod",
+    env: Annotated[
+        str | None,
+        typer.Option("--env", "-e", help="Target environment (auto-detected if omitted)."),
+    ] = None,
     components: Annotated[
         str | None,
         typer.Option("--components", "-c", help="Comma-separated specific components/apps to monitor."),
@@ -695,6 +773,7 @@ def watch_project(
     ] = False,
 ) -> None:
     """Continuously run drift detection and component/app update monitoring on a consistent schedule."""
+    resolved_env = _resolve_env(path, env, fallback="prod")
     comp_list = [c.strip() for c in components.split(",") if c.strip()] if components else None
     if report_dir:
         report_dir.mkdir(parents=True, exist_ok=True)
@@ -705,32 +784,41 @@ def watch_project(
         ts = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
         console.print(
             Panel(
-                f"Cycle #{cycle} at [cyan]{ts}[/cyan] | env=[bold]{env}[/bold] | target=[cyan]{path}[/cyan]",
+                f"Cycle #{cycle} at [cyan]{ts}[/cyan] | env=[bold]{resolved_env}[/bold] | target=[cyan]{path}[/cyan]",
                 title="tfsmith Watch (Drift + Update Monitor)",
                 border_style="cyan",
             )
         )
 
         # 1. Drift scan
-        orch = DeployOrchestrator(path, environment=env)
+        orch = DeployOrchestrator(path, environment=resolved_env)
         drift_res = orch.plan(skip_audit=True, dry_run=dry_run, detailed_exitcode=True)
         drift_detected = any(s.name == "plan" and s.returncode == 2 for s in drift_res.steps)
+        plan_step = next((s for s in drift_res.steps if s.name == "plan"), None)
+        plan_stdout = (plan_step.stdout if plan_step else "") or ""
+        plan_summary, changed_resources, diff_excerpt = parse_terraform_drift_output(plan_stdout)
         _render_deploy_result(drift_res)
 
+        drift_rep = DriftReport(
+            target_dir=str(path.resolve()),
+            environment=resolved_env,
+            drift_detected=drift_detected,
+            status="DRY_RUN" if dry_run else ("DRIFT_DETECTED" if drift_detected else "CLEAN"),
+            summary="Drift detected" if drift_detected else "No drift detected",
+            plan_summary=plan_summary,
+            changed_resources=changed_resources,
+            diff_excerpt=diff_excerpt,
+            details=plan_stdout,
+            timestamp_utc=ts,
+        )
+        _render_drift_details(drift_rep)
+
         if drift_detected or report_dir:
-            drift_rep = DriftReport(
-                target_dir=str(path.resolve()),
-                environment=env,
-                drift_detected=drift_detected,
-                status="DRY_RUN" if dry_run else ("DRIFT_DETECTED" if drift_detected else "CLEAN"),
-                summary="Drift detected" if drift_detected else "No drift detected",
-                timestamp_utc=ts,
-            )
             md = format_drift_report_markdown(drift_rep)
             if report_dir:
-                (report_dir / f"drift-{env}-{ts}.md").write_text(md, encoding="utf-8")
+                (report_dir / f"drift-{resolved_env}-{ts}.md").write_text(md, encoding="utf-8")
             if webhook and drift_detected:
-                send_webhook_alert(webhook, f"[tfsmith] DRIFT DETECTED ({env})", md)
+                send_webhook_alert(webhook, f"[tfsmith] DRIFT DETECTED ({resolved_env})", md)
 
         # 2. Component/App Update scan
         monitor = UpdateMonitor()

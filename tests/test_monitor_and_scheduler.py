@@ -15,10 +15,35 @@ from tfsmith.monitor import (
     classify_update,
     discover_components,
     format_update_report_markdown,
+    parse_terraform_drift_output,
 )
 from tfsmith.scheduler import generate_schedule_scripts
 
 runner = CliRunner()
+
+
+def test_parse_terraform_drift_output() -> None:
+    sample = """
+Terraform used the selected providers to generate the following execution plan.
+Terraform will perform the following actions:
+
+  # docker_container.nginx will be updated in-place
+  ~ resource "docker_container" "nginx" {
+        id    = "381423b6f2b1"
+      ~ name  = "test-nginx-box-dev-nginx"
+      - ports {
+          - external = 18080 -> null
+        }
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+Saved the plan to: .tfsmith-dev.tfplan
+"""
+    plan_summary, resources, diff = parse_terraform_drift_output(sample)
+    assert plan_summary == "Plan: 0 to add, 1 to change, 0 to destroy."
+    assert resources == ["docker_container.nginx will be updated in-place"]
+    assert "docker_container.nginx" in diff
+    assert "Saved the plan to" not in diff
 
 
 def test_classify_update_semver() -> None:

@@ -5,6 +5,12 @@ All notable changes to **tfsmith** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-10
+
+### Improved
+- **Detailed Drift Breakdown (`tfsmith drift` & `tfsmith watch`)**: Now parses `terraform plan` output and displays a color-coded **Drift Details — What Changed** panel listing the `Plan:` summary, every affected resource, and the exact `+` / `-` / `~` attribute diff (also included in JSON and Markdown reports).
+- **Automatic Environment Detection**: When `--env` is omitted on `tfsmith drift` or `tfsmith watch`, automatically detects and selects the project's environment when `envs/` contains a single `.tfvars` file (e.g., `dev`).
+
 ## [1.2.0] - 2026-12-10
 
 ### Added
