@@ -1,0 +1,35 @@
+# Example: AWS Hardened EC2 + SSM Session Manager (Zero Public SSH)
+project_name: aws-app-node
+blueprint: aws-ec2-stack
+description: Private AWS EC2 instance managed via SSM Session Manager with KMS-encrypted gp3 volume
+owner: cloud-infra
+cost_center: ENG-AWS-02
+environments:
+  - dev
+  - prod
+region: us-east-1
+software_packages:
+  - docker
+  - node-exporter
+  - unattended-upgrades
+backend:
+  kind: s3
+  bucket: my-org-tfstate-prod
+  region: us-east-1
+  key: stacks/aws-app-node/terraform.tfstate
+  encrypt: true
+cicd:
+  provider: github-actions
+  use_oidc: true
+  enable_drift_detection: true
+  terraform_version: "1.9.8"
+security:
+  enable_encryption_at_rest: true
+  disable_public_ssh: true
+  allowed_cidr_blocks:
+    - 10.50.0.0/16
+parameters:
+  instance_type: t3.medium
+  vpc_cidr: 10.40.0.0/16
+  subnet_cidr: 10.40.1.0/24
+  root_volume_size_gb: 50

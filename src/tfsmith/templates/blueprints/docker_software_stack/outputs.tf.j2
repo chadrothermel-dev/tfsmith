@@ -1,0 +1,13 @@
+output "network_name" {
+  description = "Isolated Docker bridge network name."
+  value       = docker_network.isolated.name
+}
+
+output "deployed_containers" {
+  description = "Container names provisioned by Terraform."
+  value       = [
+{% for pkg in docker_software %}
+    docker_container.{{ pkg.id }}.name,
+{% endfor %}
+  ]
+}

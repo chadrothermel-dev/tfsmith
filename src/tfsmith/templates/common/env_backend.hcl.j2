@@ -1,0 +1,16 @@
+# Remote state backend config for environment: {{ env_name }}
+# Usage: terraform init -backend-config=envs/{{ env_name }}.backend.hcl
+{% if spec.backend.kind == "azurerm" %}
+resource_group_name  = "{{ spec.backend.resource_group }}"
+storage_account_name = "{{ spec.backend.storage_account }}"
+container_name       = "{{ spec.backend.container_name }}"
+key                  = "{{ spec.project_name }}/{{ env_name }}/terraform.tfstate"
+{% elif spec.backend.kind == "s3" %}
+bucket  = "{{ spec.backend.bucket }}"
+region  = "{{ spec.backend.region }}"
+key     = "{{ spec.project_name }}/{{ env_name }}/terraform.tfstate"
+encrypt = true
+{% elif spec.backend.kind == "gcs" %}
+bucket = "{{ spec.backend.bucket }}"
+prefix = "{{ spec.project_name }}/{{ env_name }}"
+{% endif %}

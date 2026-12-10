@@ -1,0 +1,45 @@
+variable "project_name" {
+  description = "Short project identifier."
+  type        = string
+}
+
+variable "environment" {
+  description = "Deployment environment."
+  type        = string
+}
+
+variable "region" {
+  description = "Logical cluster/region identifier."
+  type        = string
+  default     = "{{ spec.region }}"
+}
+
+variable "kubeconfig_path" {
+  description = "Path to kubeconfig file."
+  type        = string
+  default     = "{{ params.kubeconfig_path }}"
+}
+
+variable "kube_context" {
+  description = "Kubeconfig context name."
+  type        = string
+  default     = "{{ params.kube_context }}"
+}
+
+variable "enforce_pod_security" {
+  description = "Pod Security Admission level (baseline or restricted)."
+  type        = string
+  default     = "{{ params.enforce_pod_security }}"
+}
+
+variable "allowed_cidr_blocks" {
+  description = "Trusted CIDR blocks."
+  type        = list(string)
+  default     = {{ spec.security.allowed_cidr_blocks | tojson }}
+}
+
+variable "common_tags" {
+  description = "Standard Kubernetes namespace labels."
+  type        = map(string)
+  default     = {}
+}

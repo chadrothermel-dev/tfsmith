@@ -1,0 +1,33 @@
+# Example: On-Premises VMware vSphere Hardened VM + PostgreSQL
+project_name: vsphere-pg-node
+blueprint: vsphere-vm-stack
+description: On-premises vSphere VM cloned from Ubuntu 24.04 golden template with PostgreSQL & Node Exporter
+owner: datacenter-ops
+cost_center: DC-CORE-01
+environments:
+  - dev
+  - prod
+region: dc-primary
+software_packages:
+  - postgresql
+  - node-exporter
+  - fail2ban
+backend:
+  kind: local
+cicd:
+  provider: github-actions
+  use_oidc: false
+  enable_drift_detection: false
+  terraform_version: "1.9.8"
+security:
+  allowed_cidr_blocks:
+    - 10.10.0.0/16
+parameters:
+  datacenter: Datacenter-01
+  cluster: Cluster-Prod-01
+  datastore: vSAN-Datastore
+  network: VLAN-100-Servers
+  template_name: ubuntu-2404-golden-template
+  num_cpus: 4
+  memory_mb: 8192
+  disk_size_gb: 100

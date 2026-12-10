@@ -1,0 +1,8 @@
+output "deployed_software" {
+  description = "List of Helm software releases managed by this stack."
+  value       = [
+{% for pkg in k8s_software %}
+    "{{ pkg.id }}@{{ pkg.version }}",
+{% endfor %}
+  ]
+}

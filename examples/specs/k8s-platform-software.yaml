@@ -1,0 +1,31 @@
+# Example: Kubernetes Hardened Platform Software Stack (Helm)
+project_name: k8s-platform-addons
+blueprint: k8s-software-stack
+description: Hardened Kubernetes platform add-ons with default-deny NetworkPolicies and Pod Security Admission
+owner: platform-engineering
+cost_center: K8S-CORE
+environments:
+  - dev
+  - prod
+region: aks-eastus2
+software_packages:
+  - ingress-nginx
+  - cert-manager
+  - kube-prometheus-stack
+  - argocd
+backend:
+  kind: azurerm
+  resource_group: rg-tfstate-platform
+  storage_account: sttfstateplatform01
+  container_name: tfstate
+  region: eastus2
+  key: stacks/k8s-platform-addons/terraform.tfstate
+cicd:
+  provider: github-actions
+  use_oidc: true
+  enable_drift_detection: true
+  terraform_version: "1.9.8"
+parameters:
+  kubeconfig_path: "~/.kube/config"
+  kube_context: "aks-prod"
+  enforce_pod_security: "restricted"

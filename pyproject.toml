@@ -1,0 +1,80 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tfsmith"
+version = "1.0.0"
+description = "Security-first automated CLI for generating, auditing, and deploying Terraform configurations for cloud, on-prem systems, and software stacks."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Chad Rothermel" }
+]
+keywords = [
+    "terraform",
+    "iac",
+    "devops",
+    "cicd",
+    "security",
+    "azure",
+    "aws",
+    "gcp",
+    "vsphere",
+    "kubernetes",
+    "docker",
+    "cli",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: System Administrators",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Systems Administration",
+    "Topic :: Software Development :: Build Tools",
+]
+dependencies = [
+    "typer>=0.12.0",
+    "rich>=13.7.0",
+    "jinja2>=3.1.4",
+    "pydantic>=2.7.0",
+    "pyyaml>=6.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.6.0",
+]
+
+[project.scripts]
+tfsmith = "tfsmith.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/chadrothermel-dev/tfsmith"
+Repository = "https://github.com/chadrothermel-dev/tfsmith"
+Issues = "https://github.com/chadrothermel-dev/tfsmith/issues"
+Changelog = "https://github.com/chadrothermel-dev/tfsmith/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tfsmith"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["B008"]

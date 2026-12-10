@@ -1,0 +1,18 @@
+# Example variable overrides for {{ spec.project_name }}
+# Copy to envs/<env>.tfvars or pass via -var-file. Never commit secrets here.
+
+project_name = "{{ spec.project_name }}"
+environment  = "{{ spec.environments[0] }}"
+region       = "{{ spec.region }}"
+
+allowed_cidr_blocks = [
+{% for cidr in spec.security.allowed_cidr_blocks %}
+  "{{ cidr }}",
+{% endfor %}
+]
+
+common_tags = {
+{% for k, v in tags.items() %}
+  "{{ k }}" = "{{ v }}"
+{% endfor %}
+}

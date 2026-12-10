@@ -1,0 +1,57 @@
+variable "project_name" {
+  description = "Short project identifier."
+  type        = string
+}
+
+variable "environment" {
+  description = "Deployment environment."
+  type        = string
+}
+
+variable "region" {
+  description = "Azure region."
+  type        = string
+  default     = "{{ spec.region }}"
+}
+
+variable "kubernetes_version" {
+  description = "Pinned AKS Kubernetes version."
+  type        = string
+  default     = "{{ params.kubernetes_version }}"
+}
+
+variable "node_vm_size" {
+  description = "VM SKU for the AKS system node pool."
+  type        = string
+  default     = "{{ params.node_vm_size }}"
+}
+
+variable "node_count" {
+  description = "Initial node count for the system pool."
+  type        = number
+  default     = {{ params.node_count }}
+}
+
+variable "vnet_cidr" {
+  description = "VNet CIDR block."
+  type        = string
+  default     = "{{ params.vnet_cidr }}"
+}
+
+variable "subnet_cidr" {
+  description = "AKS subnet CIDR block."
+  type        = string
+  default     = "{{ params.subnet_cidr }}"
+}
+
+variable "allowed_cidr_blocks" {
+  description = "Authorized IP ranges for the Kubernetes API server."
+  type        = list(string)
+  default     = {{ spec.security.allowed_cidr_blocks | tojson }}
+}
+
+variable "common_tags" {
+  description = "Standard governance tags."
+  type        = map(string)
+  default     = {}
+}

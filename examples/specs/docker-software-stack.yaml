@@ -1,0 +1,21 @@
+# Example: Self-Hosted Docker Software Stack (NGINX + PostgreSQL + Redis + Grafana)
+project_name: homelab-observability
+blueprint: docker-software-stack
+description: Isolated Docker software stack managed declaratively with Terraform
+owner: systems-engineering
+cost_center: LAB-01
+environments:
+  - dev
+region: local-host
+software_packages:
+  - nginx
+  - postgres
+  - redis
+  - grafana
+backend:
+  kind: local
+cicd:
+  provider: none
+parameters:
+  docker_host: "unix:///var/run/docker.sock"
+  network_subnet: "172.28.0.0/24"

@@ -1,0 +1,51 @@
+variable "project_name" {
+  description = "Short project identifier."
+  type        = string
+}
+
+variable "environment" {
+  description = "Deployment environment."
+  type        = string
+}
+
+variable "gcp_project_id" {
+  description = "Target Google Cloud Project ID."
+  type        = string
+  default     = "{{ params.gcp_project_id }}"
+}
+
+variable "region" {
+  description = "GCP region."
+  type        = string
+  default     = "{{ spec.region }}"
+}
+
+variable "subnet_cidr" {
+  description = "Subnet CIDR block."
+  type        = string
+  default     = "{{ params.subnet_cidr }}"
+}
+
+variable "machine_type" {
+  description = "Compute Engine machine type."
+  type        = string
+  default     = "{{ params.machine_type }}"
+}
+
+variable "boot_disk_size_gb" {
+  description = "Boot disk size in GB."
+  type        = number
+  default     = {{ params.boot_disk_size_gb }}
+}
+
+variable "allowed_cidr_blocks" {
+  description = "Trusted CIDR blocks."
+  type        = list(string)
+  default     = {{ spec.security.allowed_cidr_blocks | tojson }}
+}
+
+variable "common_tags" {
+  description = "Standard governance labels."
+  type        = map(string)
+  default     = {}
+}

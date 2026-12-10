@@ -1,0 +1,63 @@
+variable "project_name" {
+  description = "Short project identifier used for resource naming."
+  type        = string
+}
+
+variable "environment" {
+  description = "Deployment environment (e.g. dev, staging, prod)."
+  type        = string
+}
+
+variable "region" {
+  description = "Azure region for all resources."
+  type        = string
+  default     = "{{ spec.region }}"
+}
+
+variable "vnet_cidr" {
+  description = "Virtual network CIDR block."
+  type        = string
+  default     = "{{ params.vnet_cidr }}"
+}
+
+variable "subnet_cidr" {
+  description = "Workload subnet CIDR block."
+  type        = string
+  default     = "{{ params.subnet_cidr }}"
+}
+
+variable "allowed_cidr_blocks" {
+  description = "Trusted management CIDRs allowed inbound access (never use 0.0.0.0/0)."
+  type        = list(string)
+  default     = {{ spec.security.allowed_cidr_blocks | tojson }}
+}
+
+variable "vm_size" {
+  description = "Azure VM SKU."
+  type        = string
+  default     = "{{ params.vm_size }}"
+}
+
+variable "admin_username" {
+  description = "Linux VM admin username."
+  type        = string
+  default     = "{{ params.admin_username }}"
+}
+
+variable "ssh_public_key" {
+  description = "SSH public key for VM authentication (pass via TF_VAR_ssh_public_key or Key Vault)."
+  type        = string
+  sensitive   = true
+}
+
+variable "os_disk_size_gb" {
+  description = "OS disk size in GB."
+  type        = number
+  default     = {{ params.os_disk_size_gb }}
+}
+
+variable "common_tags" {
+  description = "Standard governance tags applied to all resources."
+  type        = map(string)
+  default     = {}
+}

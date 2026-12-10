@@ -1,0 +1,14 @@
+output "instance_name" {
+  description = "Created GCE instance name."
+  value       = google_compute_instance.this.name
+}
+
+output "private_ip" {
+  description = "Private IP address of the GCE instance."
+  value       = google_compute_instance.this.network_interface[0].network_ip
+}
+
+output "service_account_email" {
+  description = "Least-privilege Service Account email."
+  value       = google_service_account.vm.email
+}

@@ -1,0 +1,14 @@
+output "vm_name" {
+  description = "Provisioned vSphere VM name."
+  value       = vsphere_virtual_machine.this.name
+}
+
+output "vm_uuid" {
+  description = "vSphere VM UUID."
+  value       = vsphere_virtual_machine.this.uuid
+}
+
+output "vm_default_ip" {
+  description = "Guest IP address reported by VMware Tools."
+  value       = vsphere_virtual_machine.this.default_ip_address
+}

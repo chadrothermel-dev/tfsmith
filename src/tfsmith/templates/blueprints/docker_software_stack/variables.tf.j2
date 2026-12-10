@@ -1,0 +1,46 @@
+variable "project_name" {
+  description = "Short project identifier."
+  type        = string
+}
+
+variable "environment" {
+  description = "Deployment environment."
+  type        = string
+}
+
+variable "region" {
+  description = "Logical host/site identifier."
+  type        = string
+  default     = "{{ spec.region }}"
+}
+
+variable "docker_host" {
+  description = "Docker daemon socket or SSH endpoint."
+  type        = string
+  default     = "{{ params.docker_host }}"
+}
+
+variable "network_subnet" {
+  description = "Isolated Docker bridge subnet."
+  type        = string
+  default     = "{{ params.network_subnet }}"
+}
+
+variable "postgres_password" {
+  description = "PostgreSQL password (supply via TF_VAR_postgres_password; never hardcode)."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "allowed_cidr_blocks" {
+  description = "Trusted CIDR blocks."
+  type        = list(string)
+  default     = {{ spec.security.allowed_cidr_blocks | tojson }}
+}
+
+variable "common_tags" {
+  description = "Standard governance labels."
+  type        = map(string)
+  default     = {}
+}

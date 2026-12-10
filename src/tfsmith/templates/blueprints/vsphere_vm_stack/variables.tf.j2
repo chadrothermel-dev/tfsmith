@@ -1,0 +1,75 @@
+variable "project_name" {
+  description = "Short project identifier."
+  type        = string
+}
+
+variable "environment" {
+  description = "Deployment environment."
+  type        = string
+}
+
+variable "region" {
+  description = "Logical datacenter/site identifier."
+  type        = string
+  default     = "{{ spec.region }}"
+}
+
+variable "datacenter" {
+  description = "vSphere Datacenter name."
+  type        = string
+  default     = "{{ params.datacenter }}"
+}
+
+variable "cluster" {
+  description = "vSphere Compute Cluster name."
+  type        = string
+  default     = "{{ params.cluster }}"
+}
+
+variable "datastore" {
+  description = "vSphere Datastore name."
+  type        = string
+  default     = "{{ params.datastore }}"
+}
+
+variable "network" {
+  description = "vSphere Port Group / Network name."
+  type        = string
+  default     = "{{ params.network }}"
+}
+
+variable "template_name" {
+  description = "Golden VM template name."
+  type        = string
+  default     = "{{ params.template_name }}"
+}
+
+variable "num_cpus" {
+  description = "vCPU count."
+  type        = number
+  default     = {{ params.num_cpus }}
+}
+
+variable "memory_mb" {
+  description = "Memory in MB."
+  type        = number
+  default     = {{ params.memory_mb }}
+}
+
+variable "disk_size_gb" {
+  description = "Primary disk size in GB."
+  type        = number
+  default     = {{ params.disk_size_gb }}
+}
+
+variable "allowed_cidr_blocks" {
+  description = "Trusted CIDRs (metadata/policy reference)."
+  type        = list(string)
+  default     = {{ spec.security.allowed_cidr_blocks | tojson }}
+}
+
+variable "common_tags" {
+  description = "Standard governance tags."
+  type        = map(string)
+  default     = {}
+}

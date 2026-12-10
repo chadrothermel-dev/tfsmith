@@ -1,0 +1,52 @@
+# Example: Azure Hardened Linux Web/App VM with Docker, NGINX, and Node Exporter
+project_name: azure-web-edge
+blueprint: azure-vm-stack
+description: Production-hardened Azure Linux VM running Docker, NGINX, and Prometheus Node Exporter
+owner: platform-engineering
+cost_center: IT-CLOUD-01
+environments:
+  - dev
+  - staging
+  - prod
+region: eastus2
+software_packages:
+  - docker
+  - nginx
+  - node-exporter
+  - fail2ban
+  - unattended-upgrades
+backend:
+  kind: azurerm
+  resource_group: rg-tfstate-platform
+  storage_account: sttfstateplatform01
+  container_name: tfstate
+  region: eastus2
+  key: stacks/azure-web-edge/terraform.tfstate
+  encrypt: true
+cicd:
+  provider: both
+  use_oidc: true
+  enable_drift_detection: true
+  drift_cron: "0 6 * * 1-5"
+  terraform_version: "1.9.8"
+  require_approval_envs:
+    - prod
+security:
+  enable_encryption_at_rest: true
+  disable_public_ssh: true
+  allowed_cidr_blocks:
+    - 10.100.0.0/16
+  enable_managed_identity: true
+  enable_diagnostics: true
+  prevent_destroy_stateful: true
+  enforce_tls_1_2: true
+  include_pre_commit: true
+tags:
+  Application: WebEdge
+  Compliance: CIS-L1
+parameters:
+  vm_size: Standard_D2s_v5
+  vnet_cidr: 10.20.0.0/16
+  subnet_cidr: 10.20.1.0/24
+  admin_username: azureadmin
+  os_disk_size_gb: 64
