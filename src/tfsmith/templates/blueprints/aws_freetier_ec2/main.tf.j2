@@ -73,7 +73,7 @@ resource "aws_route_table_association" "public" {
 }
 
 resource "aws_security_group" "instance" {
-  name        = "sg-${local.name_prefix}"
+  name        = "${local.name_prefix}-sg"
   description = "Free Tier hardened SG (zero public SSH; connect via AWS SSM Session Manager)"
   vpc_id      = aws_vpc.this.id
 
